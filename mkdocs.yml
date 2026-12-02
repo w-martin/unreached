@@ -1,0 +1,29 @@
+site_name: unreached
+site_description: Find Python code that nothing reaches.
+repo_url: https://github.com/w-martin/unreached
+docs_dir: docs
+
+theme:
+  name: material
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+plugins:
+  - search
+
+nav:
+  - Home: index.md
+  - Usage: usage.md
+  - Rules: rules.md
+  - How It Works: how-it-works.md
+  - Comparison: comparison.md
+  - Performance: performance.md

@@ -1,0 +1,3 @@
+name = "pytest"
+modules = ["pytest", "_pytest", "pluggy"]
+registers = ["hookimpl"]

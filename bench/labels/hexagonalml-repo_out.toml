@@ -1,0 +1,22 @@
+# Hand-checked: every finding any of unreached, skylos, code-prune, vulture, unref, deadcode or culler made here was
+# read against the code. `[[dead]]` is code nothing reaches; `[[ambiguous]]` is debatable and scored neither way.
+# Anything else a checker reports here is a false alarm.
+
+[[dead]]
+path = "tests/reference/notebook_preprocessing.py"
+line = 7
+name = "pd"
+rule = "UR008"
+
+[[dead]]
+path = "tests/reference/notebook_preprocessing.py"
+line = 8
+name = "np"
+rule = "UR008"
+
+[[dead]]
+path = "tests/reference/notebook_preprocessing.py"
+line = 9
+name = "preprocessing"
+rule = "UR008"
+

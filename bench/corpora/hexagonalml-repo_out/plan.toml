@@ -1,0 +1,129 @@
+# Plan for `main.py`, produced by `bettermlops rewrite`.
+# Everything below was derived from the notebook's code; nothing was executed.
+
+[[dataset]]
+variable = "train"
+path = "/data/train.csv"
+role = "train"
+at = "7:1"
+
+[[dataset]]
+variable = "test"
+path = "/data/test.csv"
+role = "test"
+at = "8:1"
+
+[schema]
+target = "label"
+id = "uid"
+features = ["kind", "x1", "x2"]
+feature_order = "first mention in the notebook; verify against the CSV header"
+
+unused_columns = ["label", "uid", "junk"]
+
+[[column_type]]
+column = "kind"
+type = "str"
+evidence = "replace() maps string keys"
+
+[[column_type]]
+column = "x1"
+type = "float"
+evidence = "filled with its mean"
+
+[[column_type]]
+column = "x2"
+type = "float"
+evidence = "filled with its mean"
+
+[[step]]
+kind = "replace"
+column = "kind"
+fitted_on_test_in_notebook = false
+at = "16:1"
+
+[[step]]
+kind = "fill_mean"
+column = "x1"
+fitted_on_test_in_notebook = true
+at = "20:5"
+
+[[step]]
+kind = "fill_mean"
+column = "x2"
+fitted_on_test_in_notebook = true
+at = "20:5"
+
+[[entrypoint]]
+file = "main.py"
+kind = "train"
+evidence = [".fit("]
+disposition = "recognised: becomes the train, evaluate, predict and serve entrypoints"
+
+[[entrypoint]]
+file = "evaluate.py"
+kind = "evaluate"
+evidence = [".evaluate("]
+disposition = "carried over unchanged; overlaps the generated evaluate entrypoint, review and delete if redundant"
+
+[[entrypoint]]
+file = "scripts/explore.py"
+kind = "other"
+evidence = []
+disposition = "carried over unchanged to legacy/"
+
+[[finding]]
+code = "LEAK001"
+at = "20:5"
+message = "`x1`: test frame is imputed with its own mean instead of the train mean"
+disposition = "corrected: fitted on train, applied to both"
+
+[[finding]]
+code = "LEAK001"
+at = "20:5"
+message = "`x2`: test frame is imputed with its own mean instead of the train mean"
+disposition = "corrected: fitted on train, applied to both"
+
+[[finding]]
+code = "EVAL001"
+at = "38:15"
+message = "model is evaluated on its own training data"
+disposition = "kept: evaluation on training data is retained as `evaluate_on_train`; add a hold-out split (decision below)"
+
+[[finding]]
+code = "CFG001"
+at = "7:1"
+message = "absolute data path `/data/train.csv` is hard-coded"
+disposition = "moved to config/pipeline.toml"
+
+[[finding]]
+code = "CFG001"
+at = "8:1"
+message = "absolute data path `/data/test.csv` is hard-coded"
+disposition = "moved to config/pipeline.toml"
+
+[[finding]]
+code = "REPRO001"
+at = "7:1"
+message = "no random seed is set, so training is not reproducible"
+disposition = "corrected: `run.seed` seeds keras"
+
+[[decision]]
+id = "holdout"
+question = "The model is only evaluated on its own training data. Add a hold-out split?"
+chosen = "not yet: metrics are reported as evaluate_on_train"
+
+[[decision]]
+id = "feature-order"
+question = "The notebook relied on the CSV column order for the model input."
+chosen = "first-mention order; verify against the CSV header"
+
+[[decision]]
+id = "label-dtype"
+question = "Predictions are written as floats (0.0/1.0) by the notebook."
+chosen = "kept as float32"
+
+[[decision]]
+id = "cell-order"
+question = "Notebook cells can run out of order."
+chosen = "file order; the dataflow here is unaffected by the recorded execution counts"

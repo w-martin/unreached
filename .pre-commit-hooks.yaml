@@ -1,0 +1,9 @@
+# Whole-project analysis: a file is unused because of what every other file does, so the hook checks the
+# project rather than the files staged, and runs whenever a Python file or notebook changes.
+- id: unreached
+  name: unreached
+  description: Find Python code that nothing reaches.
+  entry: unreached check
+  language: system
+  pass_filenames: false
+  types_or: [python, pyi, jupyter]

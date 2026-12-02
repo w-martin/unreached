@@ -1,0 +1,66 @@
+name = "Python standard library classes"
+
+[[bases]]
+names = ["Formatter"]
+modules = ["logging"]
+hooks = ["format", "formatTime", "formatException", "formatStack", "formatMessage", "usesTime"]
+
+[[bases]]
+names = ["Handler", "StreamHandler", "FileHandler", "RotatingFileHandler", "TimedRotatingFileHandler", "QueueHandler", "BufferingHandler", "MemoryHandler"]
+modules = ["logging"]
+hooks = ["emit", "flush", "close", "handle", "handleError", "format", "createLock", "acquire", "release", "setFormatter", "filter", "shouldFlush", "prepare", "enqueue"]
+
+[[bases]]
+names = ["Filter"]
+modules = ["logging"]
+hooks = ["filter"]
+
+[[bases]]
+names = ["LoggerAdapter"]
+modules = ["logging"]
+hooks = ["process"]
+
+[[bases]]
+names = ["TestCase", "IsolatedAsyncioTestCase"]
+modules = ["unittest"]
+hooks = ["test*", "setUp", "tearDown", "setUpClass", "tearDownClass", "asyncSetUp", "asyncTearDown", "run", "debug"]
+
+[[bases]]
+names = ["Thread", "Process"]
+modules = ["threading", "multiprocessing"]
+hooks = ["run"]
+
+[[bases]]
+names = ["JSONEncoder"]
+modules = ["json"]
+hooks = ["default", "encode", "iterencode"]
+
+[[bases]]
+names = ["NodeVisitor", "NodeTransformer"]
+modules = ["ast"]
+hooks = ["visit", "visit_*", "generic_visit"]
+
+[[bases]]
+names = ["BaseHTTPRequestHandler", "SimpleHTTPRequestHandler", "BaseRequestHandler", "StreamRequestHandler"]
+modules = ["http", "socketserver"]
+hooks = ["do_*", "handle", "setup", "finish", "log_message", "log_request", "log_error", "send_head"]
+
+[[bases]]
+names = ["Enum", "IntEnum", "StrEnum", "Flag", "IntFlag"]
+modules = ["enum"]
+hooks = ["_missing_", "_generate_next_value_"]
+
+[[bases]]
+names = ["Action"]
+modules = ["argparse"]
+hooks = ["format_usage"]
+
+[[bases]]
+names = ["HTMLParser"]
+modules = ["html"]
+hooks = ["handle_*"]
+
+[[bases]]
+names = ["Cmd"]
+modules = ["cmd"]
+hooks = ["do_*", "help_*", "complete_*", "default", "emptyline", "precmd", "postcmd", "preloop", "postloop", "completedefault"]

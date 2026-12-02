@@ -1,0 +1,4 @@
+name = "Python standard library"
+modules = ["atexit", "functools"]
+# `@atexit.register`, and the implementations `@some_function.register` adds to a `functools.singledispatch`.
+registers = ["register"]

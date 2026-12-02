@@ -1,0 +1,37 @@
+# unreached's recorded benchmark result: `inv bench` fails if it finds less or reports more false alarms.
+
+["fixture"]
+found = 12
+false_alarms = 0
+
+["fastapi-template"]
+found = 5
+false_alarms = 0
+
+["hexagonalml-rewrite_v2"]
+found = 2
+false_alarms = 0
+
+["hexagonalml-repo_out"]
+found = 3
+false_alarms = 0
+
+["hexagonalml-rewrite_v2-seeded"]
+found = 11
+false_alarms = 0
+
+["lightning-hydra"]
+found = 2
+false_alarms = 0
+
+["lightning-hydra-seeded"]
+found = 8
+false_alarms = 0
+
+["kedro-spaceflights"]
+found = 4
+false_alarms = 0
+
+["kedro-spaceflights-seeded"]
+found = 7
+false_alarms = 0

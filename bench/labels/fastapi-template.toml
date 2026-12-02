@@ -1,0 +1,46 @@
+# Hand-checked: every finding any of unreached, skylos, code-prune, vulture, unref, deadcode or culler made here was
+# read against the code. `[[dead]]` is code nothing reaches; `[[ambiguous]]` is debatable and scored neither way.
+# Anything else a checker reports here is a false alarm.
+
+[[dead]]
+path = "app/alembic/env.py"
+line = 1
+name = "os"
+rule = "UR008"
+
+[[dead]]
+path = "app/alembic/versions/1a31ce608336_add_cascade_delete_relationships.py"
+line = 10
+name = "sqlmodel"
+rule = "UR008"
+
+[[dead]]
+path = "app/alembic/versions/9c0a54914c78_add_max_length_for_string_varchar_.py"
+line = 10
+name = "sqlmodel"
+rule = "UR008"
+
+[[dead]]
+path = "app/alembic/versions/d98dd8ec85a3_edit_replace_id_integers_in_all_models_.py"
+line = 10
+name = "sqlmodel"
+rule = "UR008"
+
+[[dead]]
+path = "app/alembic/versions/fe56fa70289e_add_created_at_to_user_and_item.py"
+line = 10
+name = "sqlmodel"
+rule = "UR008"
+
+[[dead]]
+path = "app/core/db.py"
+line = 33
+name = "user"
+rule = "UR007"
+
+[[ambiguous]]
+path = "app/api/routes/private.py"
+line = 20
+name = "is_verified"
+reason = "a request field the handler never reads; removing it changes the API schema"
+

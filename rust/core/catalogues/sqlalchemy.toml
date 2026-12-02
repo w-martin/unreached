@@ -1,0 +1,5 @@
+name = "SQLModel and SQLAlchemy"
+modules = ["sqlmodel", "sqlalchemy"]
+models = ["SQLModel", "DeclarativeBase"]
+registering_keywords = ["table"]
+registering_attributes = ["__tablename__", "__table__"]

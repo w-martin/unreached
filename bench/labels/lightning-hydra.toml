@@ -1,0 +1,34 @@
+# Hand-checked: every finding any of unreached, skylos, code-prune, vulture, unref, deadcode or culler made here was
+# read against the code. `[[dead]]` is code nothing reaches; `[[ambiguous]]` is debatable and scored neither way.
+# Anything else a checker reports here is a false alarm.
+
+[[dead]]
+path = "src/train.py"
+line = 6
+name = "torch"
+rule = "UR008"
+
+[[dead]]
+path = "src/data/mnist_datamodule.py"
+line = 89
+name = "num_classes"
+rule = "UR004"
+
+[[ambiguous]]
+path = "src/models/components/simple_dense_net.py"
+line = 45
+name = "channels"
+reason = "unpacked beside the used batch_size: naming every element is a common, deliberate style"
+
+[[ambiguous]]
+path = "src/models/components/simple_dense_net.py"
+line = 45
+name = "width"
+reason = "unpacked beside the used batch_size: naming every element is a common, deliberate style"
+
+[[ambiguous]]
+path = "src/models/components/simple_dense_net.py"
+line = 45
+name = "height"
+reason = "unpacked beside the used batch_size: naming every element is a common, deliberate style"
+

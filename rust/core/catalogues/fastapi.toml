@@ -1,0 +1,6 @@
+name = "FastAPI and Starlette"
+modules = ["fastapi", "starlette"]
+registers = [
+    "get", "post", "put", "patch", "delete", "head", "options", "trace", "api_route", "route",
+    "websocket", "websocket_route", "middleware", "exception_handler", "on_event",
+]

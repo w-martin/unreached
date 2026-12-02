@@ -1,0 +1,44 @@
+[workspace]
+resolver = "2"
+members = ["core", "cli", "python"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+# ruff's parser crates need 1.98. rust-toolchain.toml pins the version developed and released with.
+rust-version = "1.98"
+license = "MIT"
+repository = "https://github.com/w-martin/unreached"
+
+[workspace.dependencies]
+unreached-core = { path = "core" }
+unreached-cli = { path = "cli" }
+# One ruff tag for every ruff crate: they are versioned together and only compatible within a tag.
+ruff_python_parser = { git = "https://github.com/astral-sh/ruff", tag = "0.17.6" }
+ruff_python_ast = { git = "https://github.com/astral-sh/ruff", tag = "0.17.6" }
+ruff_notebook = { git = "https://github.com/astral-sh/ruff", tag = "0.17.6" }
+ruff_source_file = { git = "https://github.com/astral-sh/ruff", tag = "0.17.6" }
+ruff_text_size = { git = "https://github.com/astral-sh/ruff", tag = "0.17.6" }
+clap = { version = "4", features = ["derive"] }
+ignore = "0.4"
+rayon = "1"
+serde = { version = "1", features = ["derive"] }
+toml = "1.2.0"
+serde_json = "1"
+tempfile = "3"
+
+[profile.release]
+lto = true
+codegen-units = 1
+# Panics unwind (the default): this profile also builds the extension module, where a panic must
+# become a Python exception and not end the interpreter that loaded it.
+# Not stripped: on macOS the system `strip` leaves a shared library that `dlopen` refuses
+# ("mis-aligned LINKEDIT string pool"), as measured in trustedlicenses.
+strip = "none"
+
+# The executable is built with this profile: it never loads into another process, so a panic may end it.
+[profile.cli]
+inherits = "release"
+panic = "abort"
+# An executable is never `dlopen`ed, so it can lose its symbols too.
+strip = "symbols"

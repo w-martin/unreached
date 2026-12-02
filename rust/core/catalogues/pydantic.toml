@@ -1,0 +1,11 @@
+name = "pydantic"
+modules = ["pydantic", "pydantic_settings"]
+registers = [
+    "field_validator", "model_validator", "validator", "root_validator", "field_serializer",
+    "model_serializer", "computed_field",
+]
+models = ["BaseModel", "BaseSettings", "RootModel"]
+
+[[bases]]
+names = ["BaseModel", "BaseSettings", "RootModel"]
+hooks = ["model_post_init", "settings_customise_sources", "model_json_schema"]

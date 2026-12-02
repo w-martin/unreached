@@ -1,0 +1,13 @@
+name = "Sphinx"
+
+# Sphinx runs `conf.py` in the documentation's source directory, found by its root document, and reads any of
+# its module-level names as a setting; `setup(app)` is called if defined.
+[[conventions]]
+marker = "index.rst"
+modules = ["conf.py"]
+names = ["*"]
+
+[[conventions]]
+marker = "index.md"
+modules = ["conf.py"]
+names = ["*"]

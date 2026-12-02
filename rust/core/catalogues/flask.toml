@@ -1,0 +1,7 @@
+name = "Flask"
+modules = ["flask"]
+registers = [
+    "route", "get", "post", "put", "patch", "delete", "before_request", "after_request", "teardown_request",
+    "teardown_appcontext", "errorhandler", "context_processor", "template_filter", "template_global",
+    "url_value_preprocessor", "url_defaults", "command",
+]

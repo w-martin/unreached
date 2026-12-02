@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Features",
+  "description": "One prediction record: the columns the model was trained on.",
+  "type": "object",
+  "properties": {
+    "kind": { "type": "string", "enum": ["a", "b"] },
+    "x1": { "type": ["number", "null"] },
+    "x2": { "type": ["number", "null"] }
+  },
+  "required": ["kind"],
+  "additionalProperties": false
+}

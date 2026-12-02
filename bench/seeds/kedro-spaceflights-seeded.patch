@@ -1,0 +1,20 @@
+--- a/src/spaceflights_pandas/pipelines/data_processing/nodes.py
++++ b/src/spaceflights_pandas/pipelines/data_processing/nodes.py
+@@ -66,3 +66,17 @@
+     )
+     model_input_table = model_input_table.dropna()
+     return model_input_table
++
++
++def iqr_bounds(s: pd.Series) -> tuple[float, float]:
++    q1, q3 = s.quantile(0.25), s.quantile(0.75)
++    return q1 - 1.5 * (q3 - q1), q3 + 1.5 * (q3 - q1)
++
++
++def remove_outliers(df: pd.DataFrame) -> pd.DataFrame:
++    low, high = iqr_bounds(df["price"])
++    return df[df["price"].between(low, high)]
++
++
++def _parse_percentage_v2(x: pd.Series) -> pd.Series:
++    return x.str.rstrip("%").astype(float) / 100

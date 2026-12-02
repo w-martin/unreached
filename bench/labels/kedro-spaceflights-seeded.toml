@@ -1,0 +1,51 @@
+# Hand-checked: every finding any of unreached, skylos, code-prune, vulture, unref, deadcode or culler made here was
+# read against the code. `[[dead]]` is code nothing reaches; `[[ambiguous]]` is debatable and scored neither way.
+# Anything else a checker reports here is a false alarm.
+
+[[ambiguous]]
+path = "src/spaceflights_pandas/pipelines/reporting/nodes.py"
+line = 4
+name = "px"
+reason = "unused, but kept on purpose with noqa: F401"
+
+[[dead]]
+path = "src/spaceflights_pandas/pipelines/data_processing/nodes.py"
+line = 71
+name = "iqr_bounds"
+rule = "UR001"
+
+[[dead]]
+path = "src/spaceflights_pandas/pipelines/data_processing/nodes.py"
+line = 76
+name = "remove_outliers"
+rule = "UR001"
+
+[[dead]]
+path = "src/spaceflights_pandas/pipelines/data_processing/nodes.py"
+line = 81
+name = "_parse_percentage_v2"
+rule = "UR001"
+
+[[dead]]
+path = "tests/pipelines/data_science/test_pipeline.py"
+line = 44
+name = "X_train"
+rule = "UR007"
+
+[[dead]]
+path = "tests/pipelines/data_science/test_pipeline.py"
+line = 44
+name = "X_test"
+rule = "UR007"
+
+[[dead]]
+path = "tests/pipelines/data_science/test_pipeline.py"
+line = 44
+name = "y_train"
+rule = "UR007"
+
+[[dead]]
+path = "tests/pipelines/data_science/test_pipeline.py"
+line = 44
+name = "y_test"
+rule = "UR007"

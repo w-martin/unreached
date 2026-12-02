@@ -1,0 +1,23 @@
+name = "Kedro"
+modules = ["kedro", "kedro_datasets"]
+# `@hook_impl` methods are called by Kedro's plugin manager, through the hooks `settings.HOOKS` lists.
+registers = ["hook_impl"]
+
+# A Kedro package is found by its `pipeline_registry.py`. Kedro imports it and `settings.py` by name, and
+# `find_pipelines()` imports every `pipelines/<name>` package for its `create_pipeline`.
+[[conventions]]
+marker = "pipeline_registry.py"
+modules = ["pipeline_registry.py", "pipelines/*/__init__.py"]
+names = ["register_pipelines", "create_pipeline"]
+
+# Kedro's settings are a dynaconf object: anything in `settings.py` may be read through it, by plugins too.
+[[conventions]]
+marker = "pipeline_registry.py"
+modules = ["settings.py"]
+names = ["*"]
+
+[[bases]]
+names = ["AbstractDataset", "AbstractVersionedDataset"]
+hooks = [
+    "load", "save", "_load", "_save", "_describe", "_exists", "_release", "_invalidate_cache", "preview",
+]

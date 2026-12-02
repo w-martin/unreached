@@ -1,0 +1,4 @@
+name = "Invoke"
+modules = ["invoke", "fabric"]
+# `inv <name>` runs a `@task` function by its name.
+registers = ["task"]

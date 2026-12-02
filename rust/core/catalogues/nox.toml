@@ -1,0 +1,4 @@
+name = "nox"
+modules = ["nox"]
+# `nox -s <name>` runs a `@nox.session` function by its name.
+registers = ["session"]

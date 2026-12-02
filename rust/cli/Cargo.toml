@@ -1,0 +1,46 @@
+[package]
+name = "unreached-cli"
+description = "Command-line interface of unreached"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+name = "unreached_cli"
+
+[[bin]]
+name = "unreached"
+path = "src/main.rs"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+unwrap_used = "warn"
+
+[dependencies]
+unreached-core.workspace = true
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[features]
+# Build with the platform's allocator, to compare it against jemalloc/mimalloc on the same machine:
+# `cargo build --profile cli --features system-allocator`.
+system-allocator = []
+
+# jemalloc on Linux (including static musl builds, whose platform malloc is slow under many threads),
+# mimalloc on Windows, the platform allocator on macOS. Keep the `cfg`s in `src/lib.rs` in step with these.
+[target.'cfg(all(target_os = "linux", any(target_arch = "x86_64", target_arch = "aarch64", target_arch = "powerpc64", target_arch = "riscv64")))'.dependencies]
+# No initial-exec TLS: that model fails to `dlopen` into a process that did not link jemalloc at start
+# (the extension module).
+tikv-jemallocator = { version = "0.7", features = ["disable_initial_exec_tls"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+mimalloc = { version = "0.1.52", default-features = false }

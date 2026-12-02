@@ -1,0 +1,143 @@
+[build-system]
+requires = ["maturin>=1.0,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "unreached"
+version = "0.1.0"
+description = "Find Python code that nothing reaches: unused functions, classes, methods, Protocol members, imports and more."
+keywords = ["dead-code", "unused-code", "static-analysis", "linter", "vulture"]
+readme = "README.md"
+authors = [
+    { name = "William Martin" }
+]
+license = "MIT"
+requires-python = ">=3.11"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Programming Language :: Rust",
+    "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/w-martin/unreached"
+Repository = "https://github.com/w-martin/unreached"
+Documentation = "https://unreached.readthedocs.io/en/latest/"
+"Issue Tracker" = "https://github.com/w-martin/unreached/issues"
+
+[tool.maturin]
+# The wheel carries the Rust `unreached` executable (installed as a script) next to the Python package.
+manifest-path = "rust/cli/Cargo.toml"
+python-source = "src"
+bindings = "bin"
+module-name = "unreached"
+# `unreached-py`: a Python script installed beside the executable, which maturin cannot declare as an entry point.
+data = "rust/python-data"
+# The extension module is built on its own and staged into the package (see `tasks.py` and the publish
+# workflow), because a `bindings = "bin"` build cannot produce it. LICENSE/NOTICE live outside the crate
+# directory maturin's sdist packaging looks at, and PyPI rejects an sdist whose License-File is missing.
+include = [
+    { path = "src/unreached/_rust.*", format = "wheel" },
+    { path = "rust/Cargo.toml", format = "sdist" },
+    { path = "rust/Cargo.lock", format = "sdist" },
+    { path = "rust/core/**/*", format = "sdist" },
+    { path = "rust/cli/**/*", format = "sdist" },
+    { path = "rust/python/**/*", format = "sdist" },
+    { path = "rust/python-data/**/*", format = "sdist" },
+    { path = "LICENSE", format = "sdist" },
+    { path = "NOTICE", format = "sdist" },
+]
+# Bytecode left in src/ by a local test run is not part of the package.
+exclude = [{ path = "src/unreached/**/__pycache__/**", format = "wheel" }]
+
+[tool.pytest.ini_options]
+addopts = "--cov=src --cov-report=term-missing --cov-branch"
+testpaths = ["tests"]
+
+[tool.coverage.run]
+branch = true
+omit = ["tests/*", "tasks.py"]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+fix = true
+# bench/ holds the corpora the checker is scored on: code with deliberate dead code, kept as it is.
+extend-exclude = ["bench"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "D203",     # Conflicts with D211
+    "D212",     # Conflicts with D213
+    "COM812",   # Conflicts with ruff formatter
+    "CPY001",   # Project does not use copyright header notices
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "SLF001"]
+"tasks.py" = ["T201"]
+# Standalone CI and benchmark helpers, run directly rather than imported.
+"scripts/*.py" = ["INP001", "T201"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ty.terminal]
+output-format = "concise"
+
+[tool.ty.src]
+exclude = ["bench"]
+
+[tool.pyrefly]
+# tests/ is a package rooted at the repo root, not just `src/`.
+search-path = [".", "src"]
+project-excludes = ["bench/**"]
+
+[dependency-groups]
+dev = [
+    "invoke>=2.2.1",
+    "maturin>=1.14.1",
+    "pytest>=9.1.1",
+    "pytest-cov>=7.1.0",
+    "pyrefly>=1.2.0",
+    "ruff>=0.16.3",
+    "ty>=0.0.72",
+]
+docs = [
+    "mkdocs-material>=9.7.7",
+]
+
+[tool.uv]
+# The project is a Rust executable: without these, `uv run` reinstalls a wheel it cached from older Rust
+# sources over the one `inv build` just built.
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "rust/Cargo.toml" },
+    { file = "rust/Cargo.lock" },
+    { file = "rust/**/Cargo.toml" },
+    { file = "rust/**/*.rs" },
+]

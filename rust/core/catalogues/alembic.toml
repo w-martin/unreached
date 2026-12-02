@@ -1,0 +1,8 @@
+name = "Alembic"
+
+# Alembic's script directory, found by the template it renders new migrations from. Alembic runs env.py and
+# imports every migration in versions/ by path, reading these names from each.
+[[conventions]]
+marker = "script.py.mako"
+modules = ["env.py", "versions/*.py"]
+names = ["revision", "down_revision", "branch_labels", "depends_on", "upgrade", "downgrade"]

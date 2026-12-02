@@ -1,0 +1,48 @@
+name: unreached
+description: Find Python code that nothing reaches, and annotate it on the pull request.
+author: William Martin
+branding:
+  icon: scissors
+  color: orange
+
+inputs:
+  version:
+    description: >
+      Exact unreached version to install (e.g. "0.1.0"). Defaults to the latest release on PyPI.
+    required: false
+    default: ''
+  args:
+    description: Arguments passed to the unreached CLI.
+    required: false
+    default: 'check --format github'
+
+runs:
+  using: composite
+  steps:
+    - name: Install unreached
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+      run: |
+        if [ -n "$VERSION" ]; then
+          spec="unreached==$VERSION"
+        else
+          spec="unreached"
+        fi
+        if command -v uv >/dev/null 2>&1; then
+          # uv installs into an active or ./.venv environment; without one it needs --system.
+          if [ -n "${VIRTUAL_ENV:-}" ] || [ -d .venv ]; then
+            uv pip install "$spec"
+          else
+            uv pip install --system "$spec"
+          fi
+        else
+          pip install "$spec"
+        fi
+
+    - name: Run unreached
+      shell: bash
+      env:
+        ARGS: ${{ inputs.args }}
+      # Unquoted on purpose: the input is a list of arguments.
+      run: unreached $ARGS

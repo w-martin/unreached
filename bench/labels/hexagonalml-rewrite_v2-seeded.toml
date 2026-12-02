@@ -1,0 +1,93 @@
+# Hand-checked: every finding any of unreached, skylos, code-prune, vulture, unref, deadcode or culler made here was
+# read against the code. `[[dead]]` is code nothing reaches; `[[ambiguous]]` is debatable and scored neither way.
+# Anything else a checker reports here is a false alarm.
+
+[[dead]]
+path = "tests/reference/notebook_preprocessing.py"
+line = 7
+name = "np"
+rule = "UR008"
+
+[[dead]]
+path = "tests/reference/notebook_preprocessing.py"
+line = 8
+name = "pd"
+rule = "UR008"
+
+[[dead]]
+path = "src/titanic_pipeline/application/ports.py"
+line = 31
+name = "read_holdout"
+rule = "UR005"
+
+[[dead]]
+path = "src/titanic_pipeline/infrastructure/csv_io.py"
+line = 24
+name = "read_holdout"
+rule = "UR005"
+
+[[dead]]
+path = "src/titanic_pipeline/infrastructure/parquet_io.py"
+line = 1
+rule = "UR011"
+
+[[dead]]
+path = "src/titanic_pipeline/domain/features.py"
+line = 18
+name = "drop_constant_columns"
+rule = "UR001"
+
+[[dead]]
+path = "src/titanic_pipeline/domain/features.py"
+line = 23
+name = "_clip_outliers"
+rule = "UR001"
+
+[[dead]]
+path = "src/titanic_pipeline/application/use_cases.py"
+line = 154
+name = "Backfill"
+rule = "UR002"
+
+[[dead]]
+path = "src/titanic_pipeline/domain/schema.py"
+line = 31
+name = "HoldoutRaw"
+rule = "UR014"
+
+[[dead]]
+path = "src/titanic_pipeline/container.py"
+line = 135
+name = "holdout_reader"
+rule = "UR004"
+
+[[dead]]
+path = "src/titanic_pipeline/domain/schema.py"
+line = 13
+name = "HOLDOUT_FRACTION"
+rule = "UR006"
+
+[[ambiguous]]
+path = "src/titanic_pipeline/domain/schema.py"
+line = 34
+name = "PassengerId"
+reason = "a column of the dead HoldoutRaw schema; reporting the class is enough"
+
+[[ambiguous]]
+path = "src/titanic_pipeline/domain/schema.py"
+line = 35
+name = "Survived"
+reason = "a column of the dead HoldoutRaw schema; reporting the class is enough"
+
+[[ambiguous]]
+path = "src/titanic_pipeline/application/use_cases.py"
+line = 157
+name = "__init__"
+reason = "a method of the dead Backfill; reporting the class is enough"
+
+[[ambiguous]]
+path = "src/titanic_pipeline/application/use_cases.py"
+line = 160
+name = "__call__"
+reason = "a method of the dead Backfill; reporting the class is enough"
+

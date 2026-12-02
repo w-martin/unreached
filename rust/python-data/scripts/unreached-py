@@ -1,0 +1,6 @@
+#!python
+"""Run unreached in-process, for environments where an executable can't be started."""
+
+from unreached._binary import main_in_process
+
+main_in_process()

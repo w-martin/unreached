@@ -1,0 +1,29 @@
+name = "Lightning"
+modules = ["lightning", "pytorch_lightning", "lightning_fabric"]
+
+[[bases]]
+names = ["LightningModule"]
+hooks = [
+    "forward", "extra_repr", "*_step", "*_step_end", "*_epoch_end", "*_dataloader", "configure_*", "on_*",
+    "setup", "teardown", "prepare_data", "backward", "optimizer_step", "optimizer_zero_grad",
+    "lr_scheduler_step", "transfer_batch_to_device", "manual_backward", "clip_gradients", "freeze",
+    "unfreeze", "state_dict", "load_state_dict",
+]
+
+[[bases]]
+names = ["LightningDataModule"]
+hooks = [
+    "prepare_data", "setup", "teardown", "*_dataloader", "state_dict", "load_state_dict",
+    "transfer_batch_to_device", "on_*",
+]
+
+[[bases]]
+names = ["Callback"]
+hooks = ["on_*", "setup", "teardown", "state_dict", "load_state_dict", "state_key"]
+
+[[bases]]
+names = ["Logger", "LightningLoggerBase"]
+hooks = [
+    "log_metrics", "log_hyperparams", "log_graph", "save", "finalize", "after_save_checkpoint", "name",
+    "version", "experiment", "root_dir", "log_dir", "save_dir",
+]

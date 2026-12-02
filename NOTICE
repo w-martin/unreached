@@ -1,0 +1,9 @@
+unreached is licensed under the MIT License (see LICENSE). It depends on the following third-party
+code, under its own terms:
+
+## Ruff's Python parser crates
+
+The `ruff_python_parser`, `ruff_python_ast`, `ruff_source_file` and `ruff_text_size` crates
+(https://github.com/astral-sh/ruff) are compiled into the `unreached` executable and extension module.
+
+MIT License. Copyright (c) 2022 Charles Marsh.

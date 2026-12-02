@@ -1,0 +1,3 @@
+name = "Click and Typer"
+modules = ["click", "typer"]
+registers = ["command", "group", "callback", "result_callback"]

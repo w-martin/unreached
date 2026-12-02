@@ -1,0 +1,3 @@
+name = "typedframes"
+modules = ["typedframes"]
+models = ["BaseSchema"]

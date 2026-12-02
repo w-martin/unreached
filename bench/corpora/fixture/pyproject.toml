@@ -1,0 +1,8 @@
+[project]
+name = "pkg"
+version = "0.1.0"
+dependencies = ["fastapi", "pydantic", "click", "pytest"]
+[project.scripts]
+pkg-cli = "pkg.cli:main"
+[project.entry-points."pkg.plugins"]
+csv = "pkg.plugins:CsvPlugin"

@@ -1,0 +1,266 @@
+# Plan for `7vansh7_titanic.ipynb`, produced by `bettermlops rewrite`.
+# Everything below was derived from the notebook's code; nothing was executed.
+
+[[dataset]]
+variable = "data"
+path = "/kaggle/input/titanic/train.csv"
+role = "train"
+at = "cell 2:1:1"
+
+[[dataset]]
+variable = "test_data"
+path = "/kaggle/input/titanic/test.csv"
+role = "test"
+at = "cell 2:2:1"
+
+[schema]
+target = "Survived"
+id = "PassengerId"
+features = ["Pclass", "Sex", "Age", "SibSp", "Parch", "Fare", "Embarked"]
+feature_order = "the notebook's own list of features"
+
+unused_columns = ["Survived", "PassengerId", "Name", "Cabin", "Ticket"]
+
+[[column_type]]
+column = "Sex"
+type = "str"
+evidence = "replace() maps string keys"
+
+[[column_type]]
+column = "Embarked"
+type = "str"
+evidence = "fillna() with a string"
+
+[[column_type]]
+column = "Age"
+type = "float"
+evidence = "filled with its mean"
+
+[[column_type]]
+column = "SibSp"
+type = "float"
+evidence = "filled with its mean"
+
+[[column_type]]
+column = "Parch"
+type = "float"
+evidence = "filled with its mean"
+
+[[column_type]]
+column = "Fare"
+type = "float"
+evidence = "filled with its mean"
+
+[[column_type]]
+column = "Pclass"
+type = "float"
+evidence = "standardised"
+
+[[step]]
+kind = "replace"
+column = "Sex"
+fitted_on_test_in_notebook = false
+at = "cell 7:1:1"
+
+[[step]]
+kind = "fill_constant"
+column = "Embarked"
+fitted_on_test_in_notebook = false
+at = "cell 9:1:1"
+
+[[step]]
+kind = "fill_mean"
+column = "Age"
+fitted_on_test_in_notebook = true
+at = "cell 9:5:5"
+
+[[step]]
+kind = "fill_mean"
+column = "SibSp"
+fitted_on_test_in_notebook = true
+at = "cell 9:5:5"
+
+[[step]]
+kind = "fill_mean"
+column = "Parch"
+fitted_on_test_in_notebook = true
+at = "cell 9:5:5"
+
+[[step]]
+kind = "fill_mean"
+column = "Fare"
+fitted_on_test_in_notebook = true
+at = "cell 9:5:5"
+
+[[step]]
+kind = "label_encode"
+column = "Embarked"
+fitted_on_test_in_notebook = true
+at = "cell 10:2:1"
+
+[[step]]
+kind = "standardise"
+column = "Pclass"
+fitted_on_test_in_notebook = true
+at = "cell 14:3:5"
+
+[[step]]
+kind = "standardise"
+column = "Sex"
+fitted_on_test_in_notebook = true
+at = "cell 14:3:5"
+
+[[step]]
+kind = "standardise"
+column = "Age"
+fitted_on_test_in_notebook = true
+at = "cell 14:3:5"
+
+[[step]]
+kind = "standardise"
+column = "SibSp"
+fitted_on_test_in_notebook = true
+at = "cell 14:3:5"
+
+[[step]]
+kind = "standardise"
+column = "Parch"
+fitted_on_test_in_notebook = true
+at = "cell 14:3:5"
+
+[[step]]
+kind = "standardise"
+column = "Fare"
+fitted_on_test_in_notebook = true
+at = "cell 14:3:5"
+
+[[step]]
+kind = "standardise"
+column = "Embarked"
+fitted_on_test_in_notebook = true
+at = "cell 14:3:5"
+
+[[finding]]
+code = "LEAK001"
+at = "cell 9:5:5"
+message = "`Age`: test frame is imputed with its own mean instead of the train mean"
+disposition = "corrected: fitted on train, applied to both"
+
+[[finding]]
+code = "LEAK001"
+at = "cell 9:5:5"
+message = "`SibSp`: test frame is imputed with its own mean instead of the train mean"
+disposition = "corrected: fitted on train, applied to both"
+
+[[finding]]
+code = "LEAK001"
+at = "cell 9:5:5"
+message = "`Parch`: test frame is imputed with its own mean instead of the train mean"
+disposition = "corrected: fitted on train, applied to both"
+
+[[finding]]
+code = "LEAK001"
+at = "cell 9:5:5"
+message = "`Fare`: test frame is imputed with its own mean instead of the train mean"
+disposition = "corrected: fitted on train, applied to both"
+
+[[finding]]
+code = "LEAK002"
+at = "cell 10:2:1"
+message = "`Embarked`: encoder fitted separately on train and test, so the same category can get different codes"
+disposition = "corrected: fitted on train, applied to both"
+
+[[finding]]
+code = "LEAK001"
+at = "cell 14:3:5"
+message = "`Pclass`: test frame is standardised with its own mean and std instead of the train statistics"
+disposition = "corrected: fitted on train, applied to both"
+
+[[finding]]
+code = "LEAK001"
+at = "cell 14:3:5"
+message = "`Sex`: test frame is standardised with its own mean and std instead of the train statistics"
+disposition = "corrected: fitted on train, applied to both"
+
+[[finding]]
+code = "LEAK001"
+at = "cell 14:3:5"
+message = "`Age`: test frame is standardised with its own mean and std instead of the train statistics"
+disposition = "corrected: fitted on train, applied to both"
+
+[[finding]]
+code = "LEAK001"
+at = "cell 14:3:5"
+message = "`SibSp`: test frame is standardised with its own mean and std instead of the train statistics"
+disposition = "corrected: fitted on train, applied to both"
+
+[[finding]]
+code = "LEAK001"
+at = "cell 14:3:5"
+message = "`Parch`: test frame is standardised with its own mean and std instead of the train statistics"
+disposition = "corrected: fitted on train, applied to both"
+
+[[finding]]
+code = "LEAK001"
+at = "cell 14:3:5"
+message = "`Fare`: test frame is standardised with its own mean and std instead of the train statistics"
+disposition = "corrected: fitted on train, applied to both"
+
+[[finding]]
+code = "LEAK001"
+at = "cell 14:3:5"
+message = "`Embarked`: test frame is standardised with its own mean and std instead of the train statistics"
+disposition = "corrected: fitted on train, applied to both"
+
+[[finding]]
+code = "EVAL001"
+at = "cell 20:1:15"
+message = "model is evaluated on its own training data"
+disposition = "kept: evaluation on training data is retained as `evaluate_on_train`; add a hold-out split (decision below)"
+
+[[finding]]
+code = "CFG001"
+at = "cell 2:1:1"
+message = "absolute data path `/kaggle/input/titanic/train.csv` is hard-coded"
+disposition = "moved to config/pipeline.toml"
+
+[[finding]]
+code = "CFG001"
+at = "cell 2:2:1"
+message = "absolute data path `/kaggle/input/titanic/test.csv` is hard-coded"
+disposition = "moved to config/pipeline.toml"
+
+[[finding]]
+code = "REPRO001"
+at = "cell 2:1:1"
+message = "no random seed is set, so training is not reproducible"
+disposition = "corrected: `run.seed` seeds keras"
+
+[[removed]]
+statement = "print(drop_columns,\"are dropped\")"
+replacement = "structured stage logs"
+
+[[decision]]
+id = "unseen-category"
+question = "How should a category in the test data that training never saw be encoded?"
+chosen = "-1 (the notebook refitted the encoder on test, giving the same category different codes)"
+
+[[decision]]
+id = "fill-value"
+question = "`Embarked` is filled with a made-up constant; keep it?"
+chosen = "kept as a config value"
+
+[[decision]]
+id = "holdout"
+question = "The model is only evaluated on its own training data. Add a hold-out split?"
+chosen = "not yet: metrics are reported as evaluate_on_train"
+
+[[decision]]
+id = "label-dtype"
+question = "Predictions are written as floats (0.0/1.0) by the notebook."
+chosen = "kept as float32"
+
+[[decision]]
+id = "cell-order"
+question = "Notebook cells can run out of order."
+chosen = "file order; the dataflow here is unaffected by the recorded execution counts"

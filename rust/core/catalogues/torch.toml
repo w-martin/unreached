@@ -1,0 +1,22 @@
+name = "PyTorch"
+modules = ["torch"]
+
+[[bases]]
+names = ["Module", "Sequential", "ModuleList", "ModuleDict"]
+hooks = ["forward", "extra_repr", "reset_parameters", "_reset_parameters", "_load_from_state_dict", "_save_to_state_dict"]
+
+[[bases]]
+names = ["Dataset", "IterableDataset", "TensorDataset", "Sampler", "BatchSampler"]
+hooks = []
+
+[[bases]]
+names = ["Function"]
+hooks = ["forward", "backward", "setup_context", "jvp", "vmap"]
+
+[[bases]]
+names = ["Optimizer"]
+hooks = ["step", "zero_grad"]
+
+[[bases]]
+names = ["LRScheduler", "_LRScheduler"]
+hooks = ["get_lr", "_get_closed_form_lr", "step"]

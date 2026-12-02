@@ -1,0 +1,57 @@
+# Every value the notebook hard-coded. Paths are the notebook's own; change them for your machine.
+
+[data]
+train_path = "/data/train.csv"
+test_path = "/data/test.csv"
+
+[run]
+# The notebook set no seed, so its results could not be reproduced.
+seed = 0
+run_dir = "runs"
+tracker = "none" # "none" or "mlflow"
+
+[artifacts]
+model_dir = "artifacts/model"
+
+[serve]
+feature_schema = "schemas/features.schema.json"
+host = "127.0.0.1"
+port = 8000
+
+[prediction]
+threshold = 0.5
+label_dtype = "float32"
+
+[submission]
+path = "/out/sub.csv"
+write_index = false
+
+[model]
+optimizer = "adam"
+loss = "binary_crossentropy"
+metrics = ["acc"]
+epochs = 5
+verbose = 0
+
+[[model.layers]]
+units = 8
+activation = "relu"
+
+[[model.layers]]
+units = 1
+activation = "sigmoid"
+
+[[preprocessing.steps]]
+kind = "replace"
+column = "kind"
+mapping = { "a" = 1, "b" = 0 }
+
+[[preprocessing.steps]]
+# LEAK001: the notebook fitted this separately on the test frame; here it is fitted on train only.
+kind = "fill_mean"
+column = "x1"
+
+[[preprocessing.steps]]
+# LEAK001: the notebook fitted this separately on the test frame; here it is fitted on train only.
+kind = "fill_mean"
+column = "x2"

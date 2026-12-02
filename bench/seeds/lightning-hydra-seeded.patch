@@ -1,0 +1,69 @@
+--- a/src/data/mnist_datamodule.py
++++ b/src/data/mnist_datamodule.py
+@@ -172,6 +172,9 @@
+             shuffle=False,
+         )
+ 
++    def class_weights(self) -> list:
++        return [1.0] * 10
++
+     def teardown(self, stage: Optional[str] = None) -> None:
+         """Lightning hook for cleaning up after `trainer.fit()`, `trainer.validate()`,
+         `trainer.test()`, and `trainer.predict()`.
+--- a/src/models/components/conv_net.py
++++ b/src/models/components/conv_net.py
+@@ -0,0 +1,11 @@
++import torch
++from torch import nn
++
++
++class ConvNet(nn.Module):
++    def __init__(self, channels: int = 16) -> None:
++        super().__init__()
++        self.conv = nn.Conv2d(1, channels, 3)
++
++    def forward(self, x: torch.Tensor) -> torch.Tensor:
++        return self.conv(x)
+--- a/src/models/mnist_module.py
++++ b/src/models/mnist_module.py
+@@ -189,6 +189,9 @@
+         if self.hparams.compile and stage == "fit":
+             self.net = torch.compile(self.net)
+ 
++    def compute_saliency(self, x: torch.Tensor) -> torch.Tensor:
++        return x.abs()
++
+     def configure_optimizers(self) -> Dict[str, Any]:
+         """Choose what optimizers and learning-rate schedulers to use in your optimization.
+         Normally you'd need one. But in the case of GANs or similar you might have multiple.
+--- a/src/train.py
++++ b/src/train.py
+@@ -4,6 +4,8 @@
+ import lightning as L
+ import rootutils
+ import torch
++
++DEFAULT_SEED = 42
+ from lightning import Callback, LightningDataModule, LightningModule, Trainer
+ from lightning.pytorch.loggers import Logger
+ from omegaconf import DictConfig
+--- a/src/utils/instantiators.py
++++ b/src/utils/instantiators.py
+@@ -54,3 +54,7 @@
+             logger.append(hydra.utils.instantiate(lg_conf))
+ 
+     return logger
++
++
++def instantiate_profilers(profilers_cfg):
++    return [hydra.utils.instantiate(cfg) for cfg in profilers_cfg.values()]
+--- a/src/utils/utils.py
++++ b/src/utils/utils.py
+@@ -117,3 +117,7 @@
+     log.info(f"Retrieved metric value! <{metric_name}={metric_value}>")
+ 
+     return metric_value
++
++
++def count_parameters(model) -> int:
++    return sum(p.numel() for p in model.parameters())

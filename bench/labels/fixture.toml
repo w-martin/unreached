@@ -1,0 +1,84 @@
+# Hand-checked: every finding any of unreached, skylos, code-prune, vulture, unref, deadcode or culler made here was
+# read against the code. `[[dead]]` is code nothing reaches; `[[ambiguous]]` is debatable and scored neither way.
+# Anything else a checker reports here is a false alarm.
+
+[[dead]]
+path = "src/pkg/core.py"
+line = 1
+name = "os"
+rule = "UR008"
+
+[[dead]]
+path = "src/pkg/core.py"
+line = 3
+name = "DEAD_CONST"
+rule = "UR006"
+
+[[dead]]
+path = "src/pkg/core.py"
+line = 11
+name = "dead_public"
+rule = "UR001"
+
+[[dead]]
+path = "src/pkg/core.py"
+line = 15
+name = "_dead_private"
+rule = "UR001"
+
+[[dead]]
+path = "src/pkg/core.py"
+line = 19
+name = "DeadPublicClass"
+rule = "UR002"
+
+[[dead]]
+path = "src/pkg/core.py"
+line = 27
+name = "unused_method"
+rule = "UR003"
+
+[[dead]]
+path = "src/pkg/core.py"
+line = 34
+name = "has_unreachable"
+rule = "UR001"
+
+[[dead]]
+path = "src/pkg/core.py"
+line = 36
+rule = "UR010"
+
+[[dead]]
+path = "src/pkg/core.py"
+line = 39
+name = "dead_only_called_by_dead"
+rule = "UR001"
+
+[[dead]]
+path = "src/pkg/core.py"
+line = 43
+name = "dead_chain_leaf"
+rule = "UR001"
+
+[[ambiguous]]
+path = "src/pkg/api.py"
+line = 28
+name = "cli_command"
+reason = "a click command that no group or entry point registers"
+
+
+# The notebook is run by a person: `summarise` in src/pkg/reporting.py is used only from it.
+[[dead]]
+path = "notebooks/explore.ipynb"
+cell = 2
+line = 2
+name = "json"
+rule = "UR008"
+
+[[dead]]
+path = "notebooks/explore.ipynb"
+cell = 3
+line = 5
+name = "old_plot"
+rule = "UR001"

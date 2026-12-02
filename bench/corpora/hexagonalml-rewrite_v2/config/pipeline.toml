@@ -1,0 +1,125 @@
+# Every value the notebook hard-coded. Paths are the notebook's own; change them for your machine.
+
+[data]
+train_path = "/kaggle/input/titanic/train.csv"
+test_path = "/kaggle/input/titanic/test.csv"
+
+[run]
+# The notebook set no seed, so its results could not be reproduced.
+seed = 0
+run_dir = "runs"
+tracker = "none" # "none" or "mlflow"
+
+[artifacts]
+model_dir = "artifacts/model"
+
+[serve]
+feature_schema = "schemas/features.schema.json"
+host = "127.0.0.1"
+port = 8000
+
+[prediction]
+threshold = 0.5
+label_dtype = "float32"
+
+[submission]
+path = "/kaggle/working/final_predictions.csv"
+write_index = false
+
+[model]
+optimizer = "rmsprop"
+loss = "binary_crossentropy"
+metrics = ["acc"]
+epochs = 1000
+verbose = 0
+
+[[model.layers]]
+units = 64
+activation = "relu"
+
+[[model.layers]]
+units = 64
+activation = "relu"
+
+[[model.layers]]
+units = 64
+activation = "relu"
+
+[[model.layers]]
+units = 128
+activation = "relu"
+
+[[model.layers]]
+units = 1
+activation = "sigmoid"
+
+[[preprocessing.steps]]
+kind = "replace"
+column = "Sex"
+mapping = { "male" = 1, "female" = 0 }
+
+[[preprocessing.steps]]
+kind = "fill_constant"
+column = "Embarked"
+# Magic value from the notebook; consider a data-driven fill.
+value = "E"
+
+[[preprocessing.steps]]
+# LEAK001: the notebook fitted this separately on the test frame; here it is fitted on train only.
+kind = "fill_mean"
+column = "Age"
+
+[[preprocessing.steps]]
+# LEAK001: the notebook fitted this separately on the test frame; here it is fitted on train only.
+kind = "fill_mean"
+column = "SibSp"
+
+[[preprocessing.steps]]
+# LEAK001: the notebook fitted this separately on the test frame; here it is fitted on train only.
+kind = "fill_mean"
+column = "Parch"
+
+[[preprocessing.steps]]
+# LEAK001: the notebook fitted this separately on the test frame; here it is fitted on train only.
+kind = "fill_mean"
+column = "Fare"
+
+[[preprocessing.steps]]
+# LEAK002: the notebook fitted this separately on the test frame; here it is fitted on train only.
+kind = "label_encode"
+column = "Embarked"
+
+[[preprocessing.steps]]
+# LEAK001: the notebook fitted this separately on the test frame; here it is fitted on train only.
+kind = "standardise"
+column = "Pclass"
+
+[[preprocessing.steps]]
+# LEAK001: the notebook fitted this separately on the test frame; here it is fitted on train only.
+kind = "standardise"
+column = "Sex"
+
+[[preprocessing.steps]]
+# LEAK001: the notebook fitted this separately on the test frame; here it is fitted on train only.
+kind = "standardise"
+column = "Age"
+
+[[preprocessing.steps]]
+# LEAK001: the notebook fitted this separately on the test frame; here it is fitted on train only.
+kind = "standardise"
+column = "SibSp"
+
+[[preprocessing.steps]]
+# LEAK001: the notebook fitted this separately on the test frame; here it is fitted on train only.
+kind = "standardise"
+column = "Parch"
+
+[[preprocessing.steps]]
+# LEAK001: the notebook fitted this separately on the test frame; here it is fitted on train only.
+kind = "standardise"
+column = "Fare"
+
+[[preprocessing.steps]]
+# LEAK001: the notebook fitted this separately on the test frame; here it is fitted on train only.
+kind = "standardise"
+column = "Embarked"

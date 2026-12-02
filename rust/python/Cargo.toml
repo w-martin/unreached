@@ -1,0 +1,28 @@
+[package]
+name = "unreached_python"
+description = "The unreached command line as a Python extension module, for interpreters that may not start new executables"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+name = "_rust"
+crate-type = ["cdylib"]
+
+# No `unsafe_code = "forbid"` here: PyO3's macros expand to `unsafe`, which is why this glue
+# is a crate of its own and the CLI itself stays forbidden.
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+unwrap_used = "warn"
+
+[dependencies]
+unreached-cli.workspace = true
+# abi3: one build serves every supported Python, so the wheel stays one per platform.
+# Free-threaded 3.15+ loads only abi3t, built separately with `--features pyo3/abi3t-py315` (tasks.py,
+# publish.yml): enabled here too, it would win on a GIL 3.15 interpreter, and 3.11-3.14 cannot load it.
+pyo3 = { version = "0.30.1", features = ["abi3-py311", "extension-module"] }
+
+[build-dependencies]
+pyo3-build-config = "0.30.1"

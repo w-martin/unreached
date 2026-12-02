@@ -1,0 +1,3 @@
+name = "Celery"
+modules = ["celery"]
+registers = ["task", "shared_task", "periodic_task", "on_after_configure", "on_after_finalize"]

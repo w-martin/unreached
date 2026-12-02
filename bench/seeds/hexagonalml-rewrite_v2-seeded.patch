@@ -1,0 +1,118 @@
+--- a/src/titanic_pipeline/application/ports.py
++++ b/src/titanic_pipeline/application/ports.py
+@@ -28,6 +28,10 @@
+         """Read the unlabelled data to predict."""
+         ...
+ 
++    def read_holdout(self, path: Path) -> pd.DataFrame:
++        """Read a holdout split."""
++        ...
++
+ 
+ class SubmissionWriter(Protocol):
+     """Writes predictions."""
+--- a/src/titanic_pipeline/application/use_cases.py
++++ b/src/titanic_pipeline/application/use_cases.py
+@@ -149,3 +149,13 @@
+         metrics = dict(self._scorer.artifact.model.evaluate(x.to_numpy(), target.to_numpy()))
+         self._tracker.log_metrics(metrics)
+         return metrics
++
++
++class Backfill:
++    """Re-score historical data."""
++
++    def __init__(self, scorer: Scorer) -> None:
++        self._scorer = scorer
++
++    def __call__(self, raw: pd.DataFrame) -> pd.DataFrame:
++        return raw
+--- a/src/titanic_pipeline/container.py
++++ b/src/titanic_pipeline/container.py
+@@ -132,6 +132,11 @@
+         return CsvDatasetReader()
+ 
+     @cached_property
++    def holdout_reader(self) -> DatasetReader:
++        """Reader for holdout data."""
++        return CsvDatasetReader()
++
++    @cached_property
+     def writer(self) -> SubmissionWriter:
+         """Submission writer."""
+         return CsvSubmissionWriter()
+--- a/src/titanic_pipeline/domain/features.py
++++ b/src/titanic_pipeline/domain/features.py
+@@ -15,6 +15,15 @@
+     return raw[list(FEATURE_COLUMNS)].copy()
+ 
+ 
++def drop_constant_columns(raw: pd.DataFrame) -> pd.DataFrame:
++    """Drop columns with a single value."""
++    return _clip_outliers(raw.loc[:, raw.nunique() > 1])
++
++
++def _clip_outliers(raw: pd.DataFrame) -> pd.DataFrame:
++    return raw.clip(lower=raw.quantile(0.01), upper=raw.quantile(0.99), axis=1)
++
++
+ def split_target(raw: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
+     """Return the features and the target of a labelled frame."""
+     return select_features(raw), raw[TARGET_COLUMN]
+--- a/src/titanic_pipeline/domain/schema.py
++++ b/src/titanic_pipeline/domain/schema.py
+@@ -10,6 +10,7 @@
+ ID_COLUMN = "PassengerId"
+ TARGET_COLUMN = "Survived"
+ FEATURE_COLUMNS = ("Pclass", "Sex", "Age", "SibSp", "Parch", "Fare", "Embarked")
++HOLDOUT_FRACTION = 0.2
+ SUBMISSION_COLUMNS = ("PassengerId", "Survived")
+ 
+ 
+@@ -25,6 +26,13 @@
+     Parch = Column(type=float)
+     Fare = Column(type=float)
+     Embarked = Column(type=str)
++
++
++class HoldoutRaw(BaseSchema):
++    """A holdout split."""
++
++    PassengerId = Column()
++    Survived = Column()
+ 
+ 
+ class TestRaw(BaseSchema):
+--- a/src/titanic_pipeline/infrastructure/csv_io.py
++++ b/src/titanic_pipeline/infrastructure/csv_io.py
+@@ -21,6 +21,10 @@
+ class CsvDatasetReader:
+     """Reads the raw inputs from CSV."""
+ 
++    def read_holdout(self, path: Path) -> pd.DataFrame:
++        """Read a holdout split."""
++        return pd.read_csv(path)
++
+     def read_train(self, path: Path) -> Annotated[pd.DataFrame, TrainRaw]:
+         """Read the labelled training data."""
+         frame: Annotated[pd.DataFrame, TrainRaw] = pd.read_csv(
+--- a/src/titanic_pipeline/infrastructure/parquet_io.py
++++ b/src/titanic_pipeline/infrastructure/parquet_io.py
+@@ -0,0 +1,17 @@
++"""Parquet adapter."""
++
++from __future__ import annotations
++
++import pandas as pd
++
++
++class ParquetDatasetReader:
++    """Reads the raw inputs from Parquet."""
++
++    def read_train(self, path):
++        """Read the labelled training data."""
++        return pd.read_parquet(path)
++
++    def read_test(self, path):
++        """Read the data to predict."""
++        return pd.read_parquet(path)
