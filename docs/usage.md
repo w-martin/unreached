@@ -6,7 +6,7 @@
 uv add --dev unreached      # or: pip install unreached
 ```
 
-Wheels carry a native executable for Linux (x86-64 and ARM), macOS (Intel and Apple silicon) and Windows
+Wheels carry a native executable for Linux (x86-64 and ARM), macOS (Apple silicon) and Windows
 (x86-64), with no Python dependencies. Static Linux executables (musl, x86-64 and ARM) for containers and
 hosts without Python are attached to each GitHub release. On other platforms pip builds from source, which
 needs Rust 1.98 or later.

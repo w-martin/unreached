@@ -6,20 +6,31 @@ on:
   # A manual run dry-runs the static executables only (the wheel and publish jobs need a tag).
   workflow_dispatch:
 
+# Read-only unless a job asks for more.
+permissions:
+  contents: read
+
+# The git CLI honours core.longpaths, which the Windows jobs set.
+env:
+  CARGO_NET_GIT_FETCH_WITH_CLI: "true"
+
 jobs:
   verify-version:
-    name: Verify tag matches pyproject.toml version
+    name: Verify tag matches the package versions
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Check version
         run: |
           TAG_VERSION="${GITHUB_REF#refs/tags/v}"
           PKG_VERSION=$(grep '^version' pyproject.toml | head -1 | sed 's/version = "//' | sed 's/"//')
-          if [ "$TAG_VERSION" != "$PKG_VERSION" ]; then
-            echo "Error: tag v${TAG_VERSION} does not match pyproject.toml version ${PKG_VERSION}"
+          CRATE_VERSION=$(grep '^version' rust/Cargo.toml | head -1 | sed 's/version = "//' | sed 's/"//')
+          if [ "$TAG_VERSION" != "$PKG_VERSION" ] || [ "$TAG_VERSION" != "$CRATE_VERSION" ]; then
+            echo "Error: tag v${TAG_VERSION} does not match pyproject.toml ${PKG_VERSION} and rust/Cargo.toml ${CRATE_VERSION}"
             exit 1
           fi
           echo "Version check passed: ${PKG_VERSION}"
@@ -43,12 +54,18 @@ jobs:
           - os: windows-latest
             target: x86_64-pc-windows-msvc
           - os: macos-latest
-            target: x86_64-apple-darwin
-          - os: macos-latest
             target: aarch64-apple-darwin
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # ruff's repository, which Cargo checks out for the parser crates, has paths longer than Windows'
+      # 260-character limit. libgit2 and git both honour core.longpaths.
+      - name: Allow long paths on Windows
+        if: runner.os == 'Windows'
+        run: git config --global core.longpaths true
 
       # The wheel is built with `bindings = "bin"`, which cannot build the extension module. It is
       # built on its own and staged into the package, where the wheel's `include` picks it up.
@@ -137,6 +154,8 @@ jobs:
             jemalloc_page: "16"
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Install zig and cargo-zigbuild
         run: pip install cargo-zigbuild ziglang
@@ -209,6 +228,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: PyO3/maturin-action@v1
         with:
@@ -268,13 +289,24 @@ jobs:
             dist/*.tar.gz
             release-assets/*
 
+  # Every operating system wheels are published for, at the oldest and newest Python; on Linux, every
+  # supported version and the free-threaded build.
   test-published:
     needs: [ publish ]
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        python-version: [ '3.11', '3.12', '3.13', '3.14', '3.15', '3.15t' ]
+        os: [ ubuntu-latest, macos-latest, windows-latest ]
+        python-version: [ '3.11', '3.15' ]
+        include:
+          - { os: ubuntu-latest, python-version: '3.12' }
+          - { os: ubuntu-latest, python-version: '3.13' }
+          - { os: ubuntu-latest, python-version: '3.14' }
+          - { os: ubuntu-latest, python-version: '3.15t' }
+    defaults:
+      run:
+        shell: bash
     steps:
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
@@ -286,7 +318,8 @@ jobs:
         run: |
           VERSION="${GITHUB_REF#refs/tags/v}"
           for i in {1..20}; do
-            pip install unreached==${VERSION} && break
+            # pip caches PyPI's index for its max-age=600, so a stale first response would otherwise outlive every retry.
+            pip install --no-cache-dir unreached==${VERSION} && break
             if [ "$i" -eq 20 ]; then
               echo "Error: unreached==${VERSION} not available on PyPI after 20 attempts (10 minutes)"
               exit 1
@@ -300,6 +333,9 @@ jobs:
         run: |
           VERSION="${GITHUB_REF#refs/tags/v}"
           unreached --version | grep -q "$VERSION"
-          unreached-py --version | grep -q "$VERSION"
+          # On Windows `unreached-py` has no executable to start it by name; `python -m` covers that path.
+          if [ "$RUNNER_OS" != "Windows" ]; then
+            unreached-py --version | grep -q "$VERSION"
+          fi
           python -m unreached --version | grep -q "$VERSION"
           UNREACHED_INPROC=1 python -m unreached --version | grep -q "$VERSION"
