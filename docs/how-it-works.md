@@ -60,11 +60,12 @@ files that import its framework:
 
 - **Registering decorators**: FastAPI and Starlette routes, middleware, exception handlers and event
   handlers; Flask; click and Typer commands; Celery tasks; pydantic validators, serializers and computed
-  fields; pytest and Kedro hook implementations; invoke and nox tasks; `atexit.register` and
+  fields; pandera checks and parsers; pytest and Kedro hook implementations; pytest-bdd steps; invoke and nox tasks; `atexit.register` and
   `functools.singledispatch` implementations.
-- **Models**: pydantic, SQLModel and SQLAlchemy, typedframes; tables registered by `table=True` or
+- **Models**: pydantic, pandera, SQLModel and SQLAlchemy, typedframes; tables registered by `table=True` or
   `__tablename__`.
-- **Methods frameworks call on subclasses**: Lightning modules, data modules, callbacks and loggers; PyTorch
+- **Methods and nested classes frameworks use on subclasses**: the `Config` of pydantic and pandera models;
+  Lightning modules, data modules, callbacks and loggers; PyTorch
   modules, datasets, samplers, autograd functions, optimisers and learning-rate schedulers; scikit-learn
   estimators and mixins; Kedro datasets; and the standard library's logging handlers, formatters, filters and
   adapters, unittest test cases, threads and processes, `json` encoders, `ast` visitors, `http.server` and
@@ -73,8 +74,15 @@ files that import its framework:
   registry and pipelines (found by `pipeline_registry.py`), and Sphinx's `conf.py` (found next to
   `index.rst` or `index.md`).
 
-A class deriving from a library class no catalogue knows may have methods that library calls, so its
-methods are only ever `review`. Projects add their own frameworks with `[[tool.unreached.catalogues]]`.
+A class deriving from a library class no catalogue knows may have methods and nested classes that library uses,
+so they are only ever `review`. Projects add their own frameworks with `[[tool.unreached.catalogues]]`.
+
+## Nested projects
+
+A directory inside the project with its own `pyproject.toml`, `setup.py` or `setup.cfg`, such as a monorepo's
+package, is a project of its own: its imports find its own modules first, and another project's only when it has
+none of that name. A project template is found the same way, by `pyproject.toml.jinja`. Its `.py.jinja` and
+templated config files cannot be parsed until they are rendered, so whatever they name may be used.
 
 ## Notebooks
 

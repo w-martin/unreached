@@ -16,8 +16,10 @@ const SOURCES: &[(&str, &str)] = &[
     ("fastapi", include_str!("../catalogues/fastapi.toml")),
     ("flask", include_str!("../catalogues/flask.toml")),
     ("nox", include_str!("../catalogues/nox.toml")),
+    ("pandera", include_str!("../catalogues/pandera.toml")),
     ("pydantic", include_str!("../catalogues/pydantic.toml")),
     ("pytest", include_str!("../catalogues/pytest.toml")),
+    ("pytest_bdd", include_str!("../catalogues/pytest_bdd.toml")),
     ("python", include_str!("../catalogues/python.toml")),
     ("sphinx", include_str!("../catalogues/sphinx.toml")),
     ("sqlalchemy", include_str!("../catalogues/sqlalchemy.toml")),
@@ -54,7 +56,7 @@ pub struct Catalogue {
 pub struct Bases {
     /// The classes, by their last name.
     pub names: Vec<String>,
-    /// Method names the framework calls; `*` matches any characters, as in `on_*` or `*_step`.
+    /// Methods the framework calls, and nested classes it reads; `*` matches any characters, as in `on_*` or `*_step`.
     pub hooks: Vec<String>,
     /// The packages providing these bases, when not the catalogue's own `modules`.
     #[serde(default)]

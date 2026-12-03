@@ -9,6 +9,11 @@ const CONFIG_EXTENSIONS: &[&str] = &["yaml", "yml", "toml", "json", "cfg", "ini"
 /// Larger config files are data, not configuration.
 const CONFIG_MAX_BYTES: u64 = 1_000_000;
 
+/// What marks a project's directory.
+const PROJECT_MARKERS: &[&str] = &["pyproject.toml", "setup.py", "setup.cfg"];
+/// The extension of a project template's files (Copier's default): what they are named before it is rendered.
+const TEMPLATE_EXTENSION: &str = "jinja";
+
 /// The directory holding the project's `pyproject.toml` (or `setup.py`/`setup.cfg`), found by walking up from
 /// the first checked path; failing that, the checked directory itself.
 #[must_use]
@@ -20,11 +25,31 @@ pub fn root(paths: &[PathBuf]) -> PathBuf {
     } else {
         start
     };
-    let markers = ["pyproject.toml", "setup.py", "setup.cfg"];
     start
         .ancestors()
-        .find(|dir| markers.iter().any(|marker| dir.join(marker).is_file()))
+        .find(|dir| {
+            PROJECT_MARKERS
+                .iter()
+                .any(|marker| dir.join(marker).is_file())
+        })
         .map_or(start.clone(), Path::to_path_buf)
+}
+
+/// The directory of the project `absolute` belongs to: the nearest one nested in `root`, such as a monorepo's
+/// package or a project template, else `root`.
+fn nearest(absolute: &Path, root: &Path) -> PathBuf {
+    absolute
+        .ancestors()
+        .skip(1)
+        .take_while(|dir| dir.starts_with(root) && *dir != root)
+        .find(|dir| {
+            PROJECT_MARKERS.iter().any(|marker| {
+                dir.join(marker).is_file()
+                    || dir.join(format!("{marker}.{TEMPLATE_EXTENSION}")).is_file()
+            })
+        })
+        .unwrap_or(root)
+        .to_path_buf()
 }
 
 fn dotted(relative: &Path) -> Option<String> {
@@ -65,7 +90,13 @@ pub fn facts(path: &Path, root: &Path) -> FileFacts {
         .and_then(dotted)
         .unwrap_or_else(|| file_name.trim_end_matches(".py").to_owned());
     let mut names = vec![primary.clone()];
-    for start in [root.to_path_buf(), root.join("src")] {
+    let project = nearest(&absolute, root);
+    for start in [
+        project.clone(),
+        project.join("src"),
+        root.to_path_buf(),
+        root.join("src"),
+    ] {
         if let Some(name) = absolute.strip_prefix(&start).ok().and_then(dotted) {
             if !names.contains(&name) {
                 names.push(name);
@@ -78,6 +109,7 @@ pub fn facts(path: &Path, root: &Path) -> FileFacts {
             path: path.to_path_buf(),
             absolute: absolute.clone(),
             primary: file_name,
+            project,
             names: Vec::new(),
             is_package: false,
             is_stub: false,
@@ -91,6 +123,7 @@ pub fn facts(path: &Path, root: &Path) -> FileFacts {
         path: path.to_path_buf(),
         absolute: absolute.clone(),
         primary,
+        project,
         names,
         is_package: stem == "__init__",
         is_stub: file_name.ends_with(".pyi"),
@@ -193,9 +226,17 @@ pub fn config_words(root: &Path, reports: &[PathBuf]) -> Vec<String> {
         if is_report {
             continue;
         }
-        let is_config = path
-            .extension()
-            .is_some_and(|extension| CONFIG_EXTENSIONS.iter().any(|known| extension == *known));
+        // A template's Python cannot be parsed until it is rendered, so it only names what it uses.
+        let is_template = path.extension().is_some_and(|e| e == TEMPLATE_EXTENSION);
+        let rendered = if is_template {
+            path.with_extension("")
+        } else {
+            path.to_path_buf()
+        };
+        let is_config = rendered.extension().is_some_and(|extension| {
+            CONFIG_EXTENSIONS.iter().any(|known| extension == *known)
+                || (is_template && extension == "py")
+        });
         let small = entry
             .metadata()
             .is_ok_and(|meta| meta.is_file() && meta.len() <= CONFIG_MAX_BYTES);

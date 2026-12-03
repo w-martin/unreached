@@ -20,7 +20,7 @@ unused function, class or module is the finding.
 | `UR011` | `unreached-module` | A module nothing that runs imports. |
 | `UR012` | `empty-file` | A module with no code. |
 | `UR013` | `unused-dependency` | A declared dependency nothing imports. |
-| `UR014` | `unused-model` | A model or schema class (pydantic, SQLModel, typedframes) nothing uses. |
+| `UR014` | `unused-model` | A model or schema class (pydantic, pandera, SQLModel, typedframes) nothing uses. |
 
 ## UR001 to UR003: functions, classes and methods
 
@@ -32,8 +32,9 @@ code.
 A method is used when something calls it through an instance or the class (`self.load()`, `repo.load()`
 with `repo: Repository`, `Repository().load()`), when it overrides a method that is used, when Python calls it
 (dunders), or when the framework its class derives from calls it (Lightning's `training_step`, unittest's
-`setUp`, `logging.Handler.emit`, ...). A method of a class deriving from a library class the catalogues do not
-know is only ever `review`: it may override something that library calls.
+`setUp`, `logging.Handler.emit`, ...). A nested class is used in the same ways, such as the `Config` pandera and
+pydantic read. A method or nested class of a class deriving from a library class the catalogues do not know is
+only ever `review`: it may override something that library uses.
 
 ## UR004: properties and providers
 
@@ -104,6 +105,6 @@ are not checked.
 
 ## UR014: models
 
-A subclass of a model base (pydantic `BaseModel`, SQLModel, typedframes `BaseSchema`, ...) nothing uses.
+A subclass of a model base (pydantic `BaseModel`, pandera `DataFrameModel`, SQLModel, typedframes `BaseSchema`, ...) nothing uses.
 A class the framework registers by how it is declared, such as `class Hero(SQLModel, table=True)` or one with
 a `__tablename__`, is used.

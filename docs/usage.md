@@ -130,7 +130,7 @@ then fails CI rather than quietly going unchecked.
 The GitHub Action installs unreached and annotates findings on the pull request:
 
 ```yaml
-- uses: w-martin/unreached@v0.1.0
+- uses: w-martin/unreached@v0.1.1
   with:
     args: check --format github
 ```
@@ -142,7 +142,7 @@ The GitHub Action installs unreached and annotates findings on the pull request:
 ```yaml
 repos:
   - repo: https://github.com/w-martin/unreached
-    rev: v0.1.0
+    rev: v0.1.1
     hooks:
       - id: unreached
 ```

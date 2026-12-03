@@ -1,0 +1,3 @@
+name = "pytest-bdd"
+modules = ["pytest_bdd"]
+registers = ["given", "when", "then", "step", "scenario"]

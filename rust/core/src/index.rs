@@ -218,6 +218,8 @@ pub struct FileFacts {
     pub absolute: PathBuf,
     /// The dotted name found by walking up `__init__.py` files; relative imports resolve from it.
     pub primary: String,
+    /// The directory of the project the file belongs to: the checked one, or one nested in it.
+    pub project: PathBuf,
     /// Every dotted name the file may be imported as.
     pub names: Vec<String>,
     pub is_package: bool,

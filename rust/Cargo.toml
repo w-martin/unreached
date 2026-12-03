@@ -3,7 +3,7 @@ resolver = "2"
 members = ["core", "cli", "python"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 # ruff's parser crates need 1.98. rust-toolchain.toml pins the version developed and released with.
 rust-version = "1.98"

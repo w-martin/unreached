@@ -8,11 +8,11 @@ modules, `if __name__ == "__main__":` blocks, Jupyter notebooks, tests and pytes
 paths named in config files such as Hydra's `_target_`), following imports and re-exports across files,
 and reports what nothing reaches. It knows how common frameworks call code the project never calls itself
 (FastAPI and Starlette routes, Flask, click and Typer commands, Celery tasks, invoke and nox tasks,
-pydantic validators, SQLModel tables, Alembic migrations, Kedro's settings, pipeline registry, pipelines
-and hooks, Sphinx's `conf.py`, the methods Lightning, PyTorch, scikit-learn and the standard library call
+pytest-bdd steps, pydantic validators, pandera checks, SQLModel tables, Alembic migrations, Kedro's
+settings, pipeline registry, pipelines and hooks, Sphinx's `conf.py`, the methods Lightning, PyTorch, scikit-learn and the standard library call
 on subclasses): see `rust/core/catalogues/`. It follows methods through `self`, annotations, constructors,
-properties, overrides and Protocols, so a method of a class deriving from an unknown library class, which
-might override something that library calls, is only ever a `review` finding.
+properties, overrides and Protocols. A method or nested class of a class deriving from an unknown library
+class might override something that library uses, so it is only ever a `review` finding.
 
 Each finding is `high` confidence, or `review` when the code is only reached by name: through a
 decorator it does not know, a string, `getattr`, or an attribute read from a value it cannot follow.
@@ -143,7 +143,7 @@ the stable ABI (Python 3.11+) and, on Linux and macOS, for free-threaded Python 
 The GitHub Action installs unreached and annotates findings on the pull request:
 
 ```yaml
-- uses: w-martin/unreached@v0.1.0
+- uses: w-martin/unreached@v0.1.1
   with:
     args: check --format github
 ```
@@ -153,7 +153,7 @@ installed in your environment:
 
 ```yaml
 - repo: https://github.com/w-martin/unreached
-  rev: v0.1.0
+  rev: v0.1.1
   hooks:
     - id: unreached
 ```
@@ -176,7 +176,7 @@ installed in your environment:
 | `UR011` | `unreached-module` | A module nothing that runs imports. Reported once, not for everything in it. |
 | `UR012` | `empty-file` | A module with no code. An empty `__init__.py` is not reported. |
 | `UR013` | `unused-dependency` | A dependency `pyproject.toml` declares (`[project] dependencies`, or Poetry's) that nothing in the project imports and no config file names. |
-| `UR014` | `unused-model` | A model or schema class (pydantic, SQLModel, typedframes) nothing uses. |
+| `UR014` | `unused-model` | A model or schema class (pydantic, pandera, SQLModel, typedframes) nothing uses. |
 
 Code inside something unused is not reported separately: the unused function, class or module is the
 finding.

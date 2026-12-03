@@ -1,0 +1,8 @@
+name = "pandera"
+modules = ["pandera"]
+registers = ["check", "dataframe_check", "parser", "dataframe_parser"]
+models = ["DataFrameModel", "SchemaModel"]
+
+[[bases]]
+names = ["DataFrameModel", "SchemaModel"]
+hooks = ["Config", "to_schema", "build_schema_", "validate", "pydantic_validate"]

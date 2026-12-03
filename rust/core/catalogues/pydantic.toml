@@ -8,4 +8,4 @@ models = ["BaseModel", "BaseSettings", "RootModel"]
 
 [[bases]]
 names = ["BaseModel", "BaseSettings", "RootModel"]
-hooks = ["model_post_init", "settings_customise_sources", "model_json_schema"]
+hooks = ["Config", "model_post_init", "settings_customise_sources", "model_json_schema"]

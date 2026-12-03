@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "unreached"
-version = "0.1.0"
+version = "0.1.1"
 description = "Find Python code that nothing reaches: unused functions, classes, methods, Protocol members, imports and more."
 keywords = ["dead-code", "unused-code", "static-analysis", "linter", "vulture"]
 readme = "README.md"

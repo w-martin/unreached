@@ -20,7 +20,7 @@ use crate::index::{
     MODULE_SCOPE,
 };
 use classes::{
-    has_decorator, is_dunder, methods, ClassInfo, PROPERTY_ACCESSORS, PROPERTY_DECORATORS,
+    has_decorator, is_dunder, members, methods, ClassInfo, PROPERTY_ACCESSORS, PROPERTY_DECORATORS,
 };
 use roots::Root;
 use std::cell::{Cell, OnceCell, RefCell};
@@ -186,6 +186,22 @@ impl<'a> Project<'a> {
         self.modules.get(name).map_or(&[], Vec::as_slice)
     }
 
+    /// The modules file `f` gets by importing `name`: those of its own project, else any other's.
+    fn modules_from(&self, f: usize, name: &str) -> Vec<usize> {
+        let all = self.modules_named(name);
+        let project = &self.files[f].facts.project;
+        let own: Vec<usize> = all
+            .iter()
+            .copied()
+            .filter(|&m| self.files[m].facts.project == *project)
+            .collect();
+        if own.is_empty() {
+            all.to_vec()
+        } else {
+            own
+        }
+    }
+
     fn resolve_name(&self, f: usize, scope: usize, name: &str, depth: usize) -> Vec<Target> {
         if depth > MAX_DEPTH {
             return vec![Target::Opaque];
@@ -206,8 +222,8 @@ impl<'a> Project<'a> {
         let starred: Vec<Target> = file
             .stars
             .iter()
-            .flat_map(|module| self.modules_named(module))
-            .flat_map(|&m| {
+            .flat_map(|module| self.modules_from(f, module))
+            .flat_map(|m| {
                 lookup(&self.files[m], MODULE_SCOPE, name)
                     .map(|_| self.resolve_name(m, MODULE_SCOPE, name, depth + 1))
                     .unwrap_or_default()
@@ -244,15 +260,15 @@ impl<'a> Project<'a> {
             }
             Binding::Import(import, id) => {
                 self.used[f].imports[*id].set(true);
-                self.resolve_import(import, depth)
+                self.resolve_import(f, import, depth)
             }
         }
     }
 
-    fn resolve_import(&self, import: &Import, depth: usize) -> Vec<Target> {
+    fn resolve_import(&self, f: usize, import: &Import, depth: usize) -> Vec<Target> {
         match import {
             Import::Module(dotted) => {
-                let found = self.modules_named(dotted);
+                let found = self.modules_from(f, dotted);
                 if found.is_empty() {
                     vec![Target::External]
                 } else {
@@ -260,7 +276,7 @@ impl<'a> Project<'a> {
                 }
             }
             Import::From { module, name } => {
-                let found = self.modules_named(module);
+                let found = self.modules_from(f, module);
                 if found.is_empty() {
                     return vec![Target::External];
                 }
@@ -310,9 +326,9 @@ impl<'a> Project<'a> {
         };
         for name in &file.facts.names {
             found.extend(
-                self.modules_named(&format!("{name}.{attr}"))
-                    .iter()
-                    .map(|&sub| Target::Module(sub)),
+                self.modules_from(m, &format!("{name}.{attr}"))
+                    .into_iter()
+                    .map(Target::Module),
             );
         }
         if found.is_empty() {
@@ -504,10 +520,10 @@ impl Builder<'_, '_> {
         current
     }
 
-    fn execute(&mut self, from: usize, dotted: &str) {
+    fn execute(&mut self, f: usize, from: usize, dotted: &str) {
         let parts: Vec<&str> = dotted.split('.').collect();
         for n in 1..=parts.len() {
-            let modules = self.project.modules_named(&parts[..n].join(".")).to_vec();
+            let modules = self.project.modules_from(f, &parts[..n].join("."));
             for m in modules {
                 let to = self.project.module_node(m);
                 self.graph.edge(from, to, true);
@@ -550,7 +566,7 @@ impl Builder<'_, '_> {
                     self.chain(f, reference.scope, from, base, attrs);
                 }
                 RefKind::Attr(name) => self.by_name(from, name),
-                RefKind::Execute(dotted) => self.execute(from, dotted),
+                RefKind::Execute(dotted) => self.execute(f, from, dotted),
                 RefKind::Str(text) => self.string(f, reference.scope, from, text),
                 RefKind::DynamicOn { base, attrs } => {
                     for target in self.chain(f, reference.scope, from, base, attrs) {
@@ -599,34 +615,34 @@ impl Builder<'_, '_> {
             let mut parent = name.as_str();
             while let Some((up, _)) = parent.rsplit_once('.') {
                 parent = up;
-                for &p in project.modules_named(parent) {
+                for p in project.modules_from(f, parent) {
                     self.graph.edge(module, project.module_node(p), true);
                 }
             }
         }
         for (d, def) in file.defs.iter().enumerate() {
             if def.kind == DefKind::Class {
-                self.class_methods(f, d);
+                self.class_members(f, d);
             }
         }
     }
 
-    /// A class's methods that run without the project naming them: dunders Python calls, hooks a framework
-    /// calls, and overrides, which run wherever what they override does (and the other way round).
-    fn class_methods(&mut self, f: usize, class: DefId) {
+    /// A class's members used without the project naming them: dunders Python calls, hooks a framework uses,
+    /// and overrides, which are used wherever what they override is (and the other way round).
+    fn class_members(&mut self, f: usize, class: DefId) {
         let project = self.project;
         let file = &project.files[f];
         let class_node = project.def_node(f, class);
         let ancestors = project.ancestors(f, class);
-        for (name, method) in methods(file, class) {
-            let node = project.def_node(f, method);
+        for (name, member) in members(file, class) {
+            let node = project.def_node(f, member);
             if is_dunder(name) || project.is_hook(f, class, name) {
                 self.graph.edge(class_node, node, true);
             }
             for &(af, ad) in &ancestors {
-                for (inherited, base_method) in methods(&project.files[af], ad) {
+                for (inherited, base_member) in members(&project.files[af], ad) {
                     if inherited == name {
-                        let base_node = project.def_node(af, base_method);
+                        let base_node = project.def_node(af, base_member);
                         self.graph.edge(base_node, node, true);
                         self.graph.edge(node, base_node, true);
                     }
@@ -914,7 +930,7 @@ fn module_findings(
         .rsplit_once('.')
         .map(|(parent, _)| parent);
     let parent_unreached = parent.is_some_and(|parent| {
-        project.modules_named(parent).iter().any(|&p| {
+        project.modules_from(f, parent).into_iter().any(|p| {
             let parent_node = project.module_node(p);
             if weakly {
                 !reached.strong[parent_node]
@@ -1013,8 +1029,8 @@ fn def_findings(
             Rule::UnusedProtocolMember => "Protocol member".to_owned(),
             _ => "function".to_owned(),
         };
-        // A method of a class deriving from an unknown library class may override one the library calls.
-        let open_class = def.kind == DefKind::Method
+        // A member of a class deriving from an unknown library class may override one the library uses.
+        let open_class = matches!(def.kind, DefKind::Method | DefKind::Class)
             && def
                 .parent
                 .is_some_and(|class| !project.class_closed(f, class));

@@ -44,6 +44,14 @@ pub fn is_dunder(name: &str) -> bool {
 
 /// The methods a class defines in its body, by name.
 pub fn methods(file: &FileIndex, class: DefId) -> Vec<(&str, DefId)> {
+    members(file, class)
+        .into_iter()
+        .filter(|(_, d)| file.defs[*d].kind == DefKind::Method)
+        .collect()
+}
+
+/// The methods and classes a class defines in its body, by name.
+pub fn members(file: &FileIndex, class: DefId) -> Vec<(&str, DefId)> {
     let Some(scope) = file.defs[class].class_scope else {
         return Vec::new();
     };
@@ -52,7 +60,9 @@ pub fn methods(file: &FileIndex, class: DefId) -> Vec<(&str, DefId)> {
         .iter()
         .flat_map(|(name, bindings)| {
             bindings.iter().filter_map(move |binding| match binding {
-                Binding::Def(d) if file.defs[*d].kind == DefKind::Method => {
+                Binding::Def(d)
+                    if matches!(file.defs[*d].kind, DefKind::Method | DefKind::Class) =>
+                {
                     Some((name.as_str(), *d))
                 }
                 _ => None,
@@ -153,7 +163,7 @@ impl Project<'_> {
             .collect()
     }
 
-    /// Whether every base outside the project is one whose implicit calls are known: then a method nothing
+    /// Whether every base outside the project is one whose implicit calls are known: then a member nothing
     /// names is unused, rather than possibly an override something outside the project calls.
     pub(super) fn class_closed(&self, f: usize, class: DefId) -> bool {
         self.external_bases(f, class).iter().all(|(base, file)| {
@@ -162,7 +172,7 @@ impl Project<'_> {
         })
     }
 
-    /// Whether a framework the class derives from calls its method `name`.
+    /// Whether a framework the class derives from uses its member `name`.
     pub(super) fn is_hook(&self, f: usize, class: DefId, name: &str) -> bool {
         self.external_bases(f, class).iter().any(|(base, file)| {
             catalogue::hooks_of(self.catalogues, base, &self.files[*file].imported)

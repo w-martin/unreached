@@ -1173,7 +1173,7 @@ dependencies = [
 
 [[package]]
 name = "unreached-cli"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "clap",
  "mimalloc",
@@ -1186,7 +1186,7 @@ dependencies = [
 
 [[package]]
 name = "unreached-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ignore",
  "rayon",
@@ -1203,7 +1203,7 @@ dependencies = [
 
 [[package]]
 name = "unreached_python"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "pyo3",
  "pyo3-build-config",

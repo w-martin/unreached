@@ -937,3 +937,116 @@ fn a_baseline_file_does_not_keep_alive_what_it_records() {
 
     assert_eq!(named(&report), [("UR001", "old")]);
 }
+
+#[test]
+fn a_nested_class_is_only_for_review_when_a_library_may_read_it() {
+    let found = findings(&[
+        ("pyproject.toml", SCRIPT),
+        ("app/__init__.py", ""),
+        (
+            "app/cli.py",
+            "from somelib import Base\n\nclass Open(Base):\n    class Meta(Base.Meta):\n        pass\n\nclass Closed:\n    class Meta:\n        pass\n\ndef main():\n    return Open, Closed\n",
+        ),
+    ]);
+
+    assert_eq!(
+        found.iter().map(|f| (f.1, f.3)).collect::<Vec<_>>(),
+        [("UR002", Confidence::Review), ("UR002", Confidence::High)]
+    );
+}
+
+#[test]
+fn pandera_and_pydantic_read_a_models_config() {
+    let found = findings(&[
+        ("pyproject.toml", SCRIPT),
+        ("app/__init__.py", ""),
+        (
+            "app/cli.py",
+            "import pandera.pandas as pa\nfrom pydantic import BaseModel\n\nclass Frame(pa.DataFrameModel):\n    class Config(pa.DataFrameModel.Config):\n        strict = True\n\n    @pa.check('age')\n    def positive(cls, age):\n        return age > 0\n\nclass Row(BaseModel):\n    class Config:\n        frozen = True\n\n    class Dead:\n        pass\n\ndef main():\n    return Frame, Row\n",
+        ),
+    ]);
+
+    let reported: Vec<_> = found
+        .iter()
+        .filter(|f| f.1 != "UR009")
+        .map(|f| (f.2.as_str(), f.3))
+        .collect();
+    assert_eq!(reported, [("Dead", Confidence::High)]);
+}
+
+#[test]
+fn a_nested_class_overriding_a_used_one_is_used() {
+    let found = app(
+        "class Base:\n    class Meta:\n        pass\n\n    def meta(self):\n        return self.Meta\n\nclass Child(Base):\n    class Meta:\n        pass\n\ndef main():\n    return Child().meta()\n",
+    );
+
+    assert_eq!(names(&found), [""; 0]);
+}
+
+#[test]
+fn pytest_bdd_runs_the_steps_it_registers() {
+    let found = findings(&[
+        ("pyproject.toml", SCRIPT),
+        (
+            "tests/test_steps.py",
+            "from pytest_bdd import given, parsers, scenarios, then, when\n\nscenarios('x.feature')\n\n@given('a', target_fixture='thing')\ndef a_thing():\n    return 1\n\n@when(parsers.parse('b {n:d}'))\ndef b_step(thing, n):\n    return thing + n\n\n@then('c')\ndef c_step(thing):\n    assert thing\n",
+        ),
+    ]);
+
+    assert_eq!(found, []);
+}
+
+/// A project whose `template/code` directory mirrors its own modules, marked as a project by `marker`.
+fn mirrored(marker: (&str, &str), extra: &[(&str, &str)]) -> Vec<(String, &'static str, String)> {
+    let main = "from src.app.data import load\n\nif __name__ == '__main__':\n    load()\n";
+    let mut files = vec![
+        ("pyproject.toml", ""),
+        ("src/app/__init__.py", ""),
+        ("src/app/main.py", main),
+        ("src/app/data.py", "def load():\n    pass\n"),
+        ("template/code/src/app/__init__.py", ""),
+        ("template/code/src/app/main.py", main),
+        (
+            "template/code/src/app/data.py",
+            "def load():\n    pass\n\ndef leftover():\n    pass\n",
+        ),
+        marker,
+    ];
+    files.extend(extra);
+    high(&files)
+}
+
+#[test]
+fn a_nested_project_imports_its_own_modules() {
+    for marker in [
+        "template/code/pyproject.toml",
+        "template/code/pyproject.toml.jinja",
+    ] {
+        let found = mirrored((marker, ""), &[]);
+
+        assert_eq!(
+            found,
+            [(
+                "template/code/src/app/data.py".to_owned(),
+                "UR001",
+                "leftover".to_owned()
+            )],
+            "{marker}"
+        );
+    }
+}
+
+#[test]
+fn a_template_uses_what_its_unrendered_files_name() {
+    let cli = ("template/code/src/app/cli.py", "def start():\n    pass\n");
+    let marker = "template/code/pyproject.toml.jinja";
+    let script = "[project]\nname = {{ name }}\n[project.scripts]\ncli = \"src.app.cli:start\"\n";
+
+    assert!(names(&mirrored((marker, ""), &[cli])).contains(&"app.cli"));
+    assert!(!names(&mirrored((marker, script), &[cli])).contains(&"app.cli"));
+    let python = (
+        "template/code/src/app/run.py.jinja",
+        "from src.app.cli import start\n\nstart()\n",
+    );
+    assert!(!names(&mirrored((marker, ""), &[cli, python])).contains(&"app.cli"));
+}
